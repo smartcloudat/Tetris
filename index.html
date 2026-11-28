@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TETRIS — Browser Edition</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-accent"></span>
+        <h1>TETRIS</h1>
+      </div>
+      <div class="topbar-actions">
+        <button id="btn-sound" class="icon-btn" type="button" title="Ton an/aus" aria-label="Ton umschalten">
+          <span id="sound-icon">🔊</span>
+          <span class="btn-label">Ton</span>
+        </button>
+        <button id="btn-pause" class="icon-btn" type="button" title="Pause (P)" aria-label="Spiel pausieren">
+          <span>⏸</span>
+          <span class="btn-label">Pause</span>
+        </button>
+        <button id="btn-restart" class="icon-btn" type="button" title="Neustart (R)" aria-label="Spiel neu starten">
+          <span>↻</span>
+          <span class="btn-label">Neu</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="game-layout">
+      <!-- Linke Seitenleiste: Hold & Statistik -->
+      <aside class="side-panel left-panel">
+        <section class="card">
+          <div class="card-header">
+            <h2>Halten</h2>
+            <kbd>C</kbd>
+          </div>
+          <div class="mini-canvas-wrap">
+            <canvas id="hold-canvas" width="120" height="96"></canvas>
+          </div>
+        </section>
+
+        <section class="card stats-card">
+          <div class="stat">
+            <span class="stat-label">Punkte</span>
+            <span id="score" class="stat-value">0</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Highscore</span>
+            <span id="highscore" class="stat-value accent">0</span>
+          </div>
+          <div class="stat-row">
+            <div class="stat">
+              <span class="stat-label">Level</span>
+              <span id="level" class="stat-value">1</span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">Reihen</span>
+              <span id="lines" class="stat-value">0</span>
+            </div>
+          </div>
+        </section>
+      </aside>
+
+      <!-- Spielfeld -->
+      <section class="board-section">
+        <div class="board-frame">
+          <canvas id="board" width="300" height="600" aria-label="Tetris Spielfeld"></canvas>
+
+          <!-- Floating Feedback (Tetris!, Combo, etc.) -->
+          <div id="banner" class="banner" aria-live="polite"></div>
+
+          <!-- Start / Pause / Game Over Overlay -->
+          <div id="overlay" class="overlay visible">
+            <div class="overlay-content">
+              <h2 id="overlay-title">TETRIS</h2>
+              <p id="overlay-subtitle">Drehe die Steine mit der <kbd class="kbd-highlight">↑</kbd>-Taste!</p>
+              <div id="overlay-stats" class="overlay-stats hidden">
+                <div><span>Punkte</span><strong id="final-score">0</strong></div>
+                <div><span>Reihen</span><strong id="final-lines">0</strong></div>
+                <div><span>Level</span><strong id="final-level">1</strong></div>
+              </div>
+              <button id="btn-start" class="primary-btn" type="button">Spiel starten</button>
+              <p class="overlay-hint">oder drücke <kbd>Enter</kbd> / <kbd>Leertaste</kbd></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Touch / On-Screen Steuerung für schmale Displays -->
+        <div class="touch-controls" aria-label="Touch-Steuerung">
+          <div class="touch-row">
+            <button class="touch-btn" data-action="hold" type="button">Halten</button>
+            <button class="touch-btn touch-rotate" data-action="rotate" type="button">⟳ Drehen (↑)</button>
+            <button class="touch-btn" data-action="hardDrop" type="button">⬇ Fall</button>
+          </div>
+          <div class="touch-row">
+            <button class="touch-btn" data-action="left" type="button">◀</button>
+            <button class="touch-btn" data-action="down" type="button">▼</button>
+            <button class="touch-btn" data-action="right" type="button">▶</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Rechte Seitenleiste: Nächste Steine & Steuerung -->
+      <aside class="side-panel right-panel">
+        <section class="card">
+          <div class="card-header">
+            <h2>Nächste</h2>
+          </div>
+          <div class="mini-canvas-wrap next-wrap">
+            <canvas id="next-canvas" width="120" height="300"></canvas>
+          </div>
+        </section>
+
+        <section class="card controls-card">
+          <div class="card-header">
+            <h2>Steuerung</h2>
+          </div>
+          <ul class="controls-list">
+            <li class="control-highlight">
+              <span>Drehen</span>
+              <span class="keys"><kbd class="kbd-highlight">↑</kbd></span>
+            </li>
+            <li>
+              <span>Links / Rechts</span>
+              <span class="keys"><kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd></span>
+            </li>
+            <li>
+              <span>Schneller fallen</span>
+              <span class="keys"><kbd>↓</kbd> / <kbd>S</kbd></span>
+            </li>
+            <li>
+              <span>Sofort fallen</span>
+              <span class="keys"><kbd>Space</kbd></span>
+            </li>
+            <li>
+              <span>Halten</span>
+              <span class="keys"><kbd>C</kbd> / <kbd>Shift</kbd></span>
+            </li>
+            <li>
+              <span>Links drehen</span>
+              <span class="keys"><kbd>Q</kbd></span>
+            </li>
+            <li>
+              <span>Pause / Neu</span>
+              <span class="keys"><kbd>P</kbd> / <kbd>R</kbd></span>
+            </li>
+          </ul>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <script src="tetris.js"></script>
+</body>
+</html>
+
